@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventarisasi Barang Logistik 2026 — KSR PMI Unit UNY</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #c8102e;
+      --primary-dark: #9f0c24;
+      --primary-soft: #fef2f2;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --gray-bg: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #ef4444;
+      --primary-dark: #dc2626;
+      --primary-soft: rgba(239, 68, 68, 0.14);
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --gray-bg: #334155;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 1.5rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #fff;
+      color: #c8102e;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.35rem; font-weight: 700; }
+    .brand p { font-size: 0.88rem; opacity: 0.9; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    main { padding: 1.5rem 0 3rem; }
+
+    .notice {
+      background: var(--surface);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .notice.show { display: flex; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; margin: 0.25rem 0; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.75rem 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls {
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .controls input, .controls select {
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .table-meta {
+      padding: 0.75rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--primary); }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: var(--primary-soft); }
+
+    .group-header {
+      text-align: center;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-baik { background: var(--green-bg); color: var(--green); }
+    .badge-rusak { background: var(--red-bg); color: var(--red); }
+    .badge-parsial { background: var(--amber-bg); color: var(--amber); }
+    .badge-kosong { background: var(--gray-bg); color: var(--muted); }
+
+    .delta-up { color: var(--green); font-weight: 700; }
+    .delta-down { color: var(--red); font-weight: 700; }
+    .delta-same { color: var(--muted); }
+
+    .pagination {
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .chart-box { padding: 1.25rem; }
+    .chart-row { margin-bottom: 1rem; }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 0.35rem;
+      gap: 0.5rem;
+    }
+    .bar-track {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 0.25rem;
+    }
+    .bar-fill-awal { height: 100%; background: #94a3b8; border-radius: 8px; }
+    .bar-fill-akhir { height: 100%; background: var(--primary); border-radius: 8px; }
+    .legend {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .detail-box {
+      background: var(--surface-alt);
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .detail-box h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .controls { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .header-actions, .controls, .tabs, .pagination, .notice { display: none !important; }
+      .tab-panel { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>Inventarisasi Barang Logistik 2026</h1>
+          <p>KSR PMI Unit UNY &bull; Tab Salinan dari Salinan dari Master_Barang</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="btn btn-light" for="csvInput">Muat CSV</label>
+        <input type="file" id="csvInput" accept=".csv" hidden />
+        <button class="btn btn-light" id="exportBtn">Ekspor Filter CSV</button>
+        <button class="btn btn-light" id="printBtn">Cetak</button>
+        <button class="btn btn-light" id="themeBtn">Mode Gelap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice" id="fileNotice">
+      <div>
+        <strong>Data CSV belum termuat otomatis.</strong>
+        <p style="font-size:0.86rem;color:var(--muted);">
+          Saat dibuka via GitHub Pages, file <code>data.csv</code> akan terbaca otomatis. Jika dibuka lokal di komputer, klik tombol di samping untuk memilih file CSV Anda.
+        </p>
+      </div>
+      <label class="btn btn-primary" for="csvInput">Pilih File CSV</label>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Jenis Barang</div>
+        <div class="kpi-value" id="kpiItems">-</div>
+        <div class="kpi-sub" id="kpiCats">Memuat kategori...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Unit Akhir</div>
+        <div class="kpi-value" id="kpiAkhir">-</div>
+        <div class="kpi-sub" id="kpiAwalSub">Pendataan awal: -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Item Kondisi Baik</div>
+        <div class="kpi-value" id="kpiBaik" style="color:var(--green)">-</div>
+        <div class="kpi-sub" id="kpiBaikPct">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rusak / Perlu Perhatian</div>
+        <div class="kpi-value" id="kpiRusak" style="color:var(--red)">-</div>
+        <div class="kpi-sub" id="kpiRusakSub">Rusak, parsial, atau dibuang</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-list">Daftar Inventaris</button>
+      <button class="tab-btn" data-tab="tab-summary">Ringkasan per Kategori</button>
+      <button class="tab-btn" data-tab="tab-rekap">Rekap Mutasi (Sheet)</button>
+    </nav>
+
+    <!-- TAB 1: DAFTAR BARANG -->
+    <section class="tab-panel active" id="tab-list">
+      <div class="card">
+        <div class="controls">
+          <input type="search" id="searchInput" placeholder="Cari nama barang, kode inventaris, kategori, atau keterangan..." />
+          <select id="catFilter"><option value="">Semua Kategori</option></select>
+          <select id="condFilter">
+            <option value="">Semua Kondisi Akhir</option>
+            <option value="Baik">Baik</option>
+            <option value="Rusak">Rusak</option>
+            <option value="Parsial">Parsial / Campuran</option>
+            <option value="Kosong">Kosong / Dihapus (-)</option>
+          </select>
+          <select id="diffFilter">
+            <option value="">Semua Perubahan</option>
+            <option value="up">Jumlah Bertambah (+)</option>
+            <option value="down">Jumlah Berkurang (-)</option>
+            <option value="same">Jumlah Tetap (0)</option>
+          </select>
+        </div>
+
+        <div class="table-meta">
+          <span id="resultInfo">Menampilkan 0 barang</span>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <label for="pageSize">Tampilkan:</label>
+            <select id="pageSize" style="padding:0.25rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);">
+              <option value="25">25 baris</option>
+              <option value="50">50 baris</option>
+              <option value="100">100 baris</option>
+              <option value="9999">Semua</option>
+            </select>
+            <button class="btn btn-outline" id="resetBtn" style="padding:0.3rem 0.65rem;font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">No</th>
+                <th rowspan="2" class="sortable" data-sort="kategori">Kategori &#8597;</th>
+                <th rowspan="2">Kode Barang</th>
+                <th rowspan="2" class="sortable" data-sort="nama">Nama Barang &#8597;</th>
+                <th colspan="3" class="group-header">Data Awal</th>
+                <th colspan="3" class="group-header">Data Akhir</th>
+                <th rowspan="2" class="num sortable" data-sort="selisih">Selisih &#8597;</th>
+              </tr>
+              <tr>
+                <th class="num sortable" data-sort="awalJumlah">Jml</th>
+                <th>Kondisi</th>
+                <th>Keterangan</th>
+                <th class="num sortable" data-sort="akhirJumlah">Jml</th>
+                <th>Kondisi</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pageInfo">Halaman 1</span>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-outline" id="prevPage">Sebelumnya</button>
+            <button class="btn btn-outline" id="nextPage">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RINGKASAN PER KATEGORI -->
+    <section class="tab-panel" id="tab-summary">
+      <div class="card chart-box">
+        <h3 style="margin-bottom:0.4rem;">Perbandingan Unit Awal vs Akhir per Kategori</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:#94a3b8"></i> Unit Awal</span>
+          <span><i class="dot" style="background:var(--primary)"></i> Unit Akhir</span>
+        </div>
+        <div id="categoryBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th class="num">Jumlah Jenis</th>
+                <th class="num">Unit Awal</th>
+                <th class="num">Unit Akhir</th>
+                <th class="num">Selisih</th>
+                <th class="num">Item Baik</th>
+                <th class="num">Item Rusak/Parsial</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP MUTASI SHEET -->
+    <section class="tab-panel" id="tab-rekap">
+      <div class="card">
+        <div class="table-meta">
+          <strong>Tabel Rekap Mutasi Barang (Sesuai Tercatat di Spreadsheet)</strong>
+          <span>Awal, Akhir, Masuk, Keluar/Dibuang, dan Keluar/Hilang</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Klasifikasi</th>
+                <th class="num">Awal</th>
+                <th class="num">Akhir</th>
+                <th class="num">Masuk</th>
+                <th class="num">Keluar/Dibuang</th>
+                <th class="num">Keluar/Hilang</th>
+              </tr>
+            </thead>
+            <tbody id="rekapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DETAIL BARANG -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-kosong" id="mCategory">Kategori</span>
+          <h3 id="mName" style="margin-top:0.35rem;">Nama Barang</h3>
+          <div class="code" id="mCode">Kode</div>
+        </div>
+        <button class="btn btn-outline" id="closeModal">Tutup</button>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-box">
+          <h4>Pendataan Awal</h4>
+          <p><strong>Jumlah:</strong> <span id="mAwalJml"></span></p>
+          <p><strong>Kondisi:</strong> <span id="mAwalKond"></span></p>
+          <p><strong>Keterangan:</strong> <span id="mAwalKet"></span></p>
+        </div>
+        <div class="detail-box">
+          <h4>Pendataan Akhir</h4>
+          <p><strong>Jumlah:</strong> <span id="mAkhirJml"></span></p>
+          <p><strong>Kondisi:</strong> <span id="mAkhirKond"></span></p>
+          <p><strong>Keterangan:</strong> <span id="mAkhirKet"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Inventarisasi Barang Logistik Tahun 2026 &mdash; KSR PMI Unit UNY
+  </footer>
+
+  <script>
+    const CSV_CANDIDATES = [
+      "./data.csv",
+      "./Inventarisasi_Barang_Logistik_Salinan_dari_Salinan_dari_Master_Barang.csv"
+    ];
+
+    let allItems = [];
+    let rekapRows = [];
+    let filteredItems = [];
+    let currentPage = 1;
+    let sortKey = "";
+    let sortAsc = true;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      const cleanText = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseQty(val) {
+      const cleaned = String(val ?? "").trim().replace(/`/g, "");
+      return /^\d+$/.test(cleaned) ? parseInt(cleaned, 10) : 0;
+    }
+
+    function cleanDisplay(val) {
+      const cleaned = String(val ?? "").trim().replace(/`/g, "");
+      return cleaned || "-";
+    }
+
+    function classifyCondition(condStr) {
+      const c = String(condStr ?? "").trim().toLowerCase();
+      if (!c || c === "-") return "Kosong";
+      if (c === "baik") return "Baik";
+      if (c === "rusak" || c.startsWith("rusak") || /^\d+\s*rusak$/.test(c)) return "Rusak";
+      if (c.includes("baik") && (c.includes("rusak") || c.includes("tutup") || c.includes("berjamur"))) return "Parsial";
+      if (c.includes("baik")) return "Baik";
+      return "Parsial";
+    }
+
+    function badgeClass(status) {
+      if (status === "Baik") return "badge-baik";
+      if (status === "Rusak") return "badge-rusak";
+      if (status === "Parsial") return "badge-parsial";
+      return "badge-kosong";
+    }
+
+    function loadCSVText(text) {
+      const rows = parseCSV(text);
+      allItems = [];
+      rekapRows = [];
+      let currentCat = "";
+      let inRekap = false;
+
+      for (const r of rows) {
+        const c0 = (r[0] || "").trim();
+        const c1 = (r[1] || "").trim();
+        if (r.every(cell => cell.trim() === "")) continue;
+
+        if (c0.toLowerCase() === "kategori" && c1.toLowerCase() === "kode barang") {
+          inRekap = false;
+          continue;
+        }
+        if (c0.toLowerCase() === "no" && c1.toLowerCase() === "klasifikasi") {
+          inRekap = true;
+          continue;
+        }
+        if (inRekap && /^\d+$/.test(c0)) {
+          rekapRows.push({
+            no: parseInt(c0, 10),
+            klasifikasi: c1,
+            awal: parseQty(r[2]),
+            akhir: parseQty(r[3]),
+            masuk: parseQty(r[4]),
+            dibuang: parseQty(r[5]),
+            hilang: parseQty(r[6])
+          });
+          continue;
+        }
+        inRekap = false;
+
+        if (c0.toLowerCase() === "jumlah") continue;
+        if (c0 !== "") currentCat = c0;
+
+        const nama = (r[2] || "").trim();
+        if (!c1 && !nama) continue;
+
+        const awalJumlah = parseQty(r[3]);
+        const akhirJumlah = parseQty(r[6]);
+        allItems.push({
+          id: allItems.length + 1,
+          kategori: currentCat || "Lainnya",
+          kode: c1 || "-",
+          nama: nama || "-",
+          awalRaw: cleanDisplay(r[3]),
+          awalJumlah,
+          awalKondisi: cleanDisplay(r[4]),
+          awalKet: (r[5] || "").trim(),
+          akhirRaw: cleanDisplay(r[6]),
+          akhirJumlah,
+          akhirKondisi: cleanDisplay(r[7]),
+          akhirKet: (r[8] || "").trim(),
+          statusAkhir: classifyCondition(r[7]),
+          selisih: akhirJumlah - awalJumlah
+        });
+      }
+
+      document.getElementById("fileNotice").classList.remove("show");
+      populateCategoryFilter();
+      renderKPIs();
+      applyFilters();
+      renderCategorySummary();
+      renderRekapSheet();
+    }
+
+    function populateCategoryFilter() {
+      const select = document.getElementById("catFilter");
+      const cats = [...new Set(allItems.map(i => i.kategori))];
+      select.innerHTML = `<option value="">Semua Kategori (${cats.length})</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    }
+
+    function renderKPIs() {
+      const totalItems = allItems.length;
+      const totalCats = new Set(allItems.map(i => i.kategori)).size;
+      const totalAwal = allItems.reduce((s, i) => s + i.awalJumlah, 0);
+      const totalAkhir = allItems.reduce((s, i) => s + i.akhirJumlah, 0);
+      const diff = totalAkhir - totalAwal;
+      const baik = allItems.filter(i => i.statusAkhir === "Baik").length;
+      const rusak = allItems.filter(i => i.statusAkhir === "Rusak" || i.statusAkhir === "Parsial").length;
+
+      document.getElementById("kpiItems").textContent = totalItems.toLocaleString("id-ID");
+      document.getElementById("kpiCats").textContent = `Tersebar di ${totalCats} kategori`;
+      document.getElementById("kpiAkhir").textContent = totalAkhir.toLocaleString("id-ID");
+      document.getElementById("kpiAwalSub").textContent =
+        `Awal: ${totalAwal.toLocaleString("id-ID")} (${diff >= 0 ? "+" : ""}${diff} unit)`;
+      document.getElementById("kpiBaik").textContent = baik.toLocaleString("id-ID");
+      document.getElementById("kpiBaikPct").textContent =
+        totalItems ? `${((baik / totalItems) * 100).toFixed(1)}% dari total jenis barang` : "-";
+      document.getElementById("kpiRusak").textContent = rusak.toLocaleString("id-ID");
+      document.getElementById("kpiRusakSub").textContent =
+        `${allItems.filter(i => i.statusAkhir === "Rusak").length} rusak & ${allItems.filter(i => i.statusAkhir === "Parsial").length} parsial`;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const cond = document.getElementById("condFilter").value;
+      const diff = document.getElementById("diffFilter").value;
+
+      filteredItems = allItems.filter(item => {
+        if (cat && item.kategori !== cat) return false;
+        if (cond && item.statusAkhir !== cond) return false;
+        if (diff === "up" && item.selisih <= 0) return false;
+        if (diff === "down" && item.selisih >= 0) return false;
+        if (diff === "same" && item.selisih !== 0) return false;
+        if (q) {
+          const hay = `${item.kategori} ${item.kode} ${item.nama} ${item.awalKondisi} ${item.awalKet} ${item.akhirKondisi} ${item.akhirKet}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortKey) {
+        filteredItems.sort((a, b) => {
+          const va = a[sortKey];
+          const vb = b[sortKey];
+          if (typeof va === "number" && typeof vb === "number") {
+            return sortAsc ? va - vb : vb - va;
+          }
+          return sortAsc ? String(va).localeCompare(String(vb), "id") : String(vb).localeCompare(String(va), "id");
+        });
+      }
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    function renderTable() {
+      const pageSize = parseInt(document.getElementById("pageSize").value, 10);
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = filteredItems.slice(start, start + pageSize);
+
+      document.getElementById("resultInfo").textContent =
+        `Menampilkan ${filteredItems.length.toLocaleString("id-ID")} dari ${allItems.length.toLocaleString("id-ID")} barang`;
+      document.getElementById("pageInfo").textContent = `Halaman ${currentPage} dari ${totalPages}`;
+      document.getElementById("prevPage").disabled = currentPage <= 1;
+      document.getElementById("nextPage").disabled = currentPage >= totalPages;
+
+      const tbody = document.getElementById("tableBody");
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--muted);">Tidak ada data barang yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = slice.map((item, idx) => {
+        const deltaClass = item.selisih > 0 ? "delta-up" : item.selisih < 0 ? "delta-down" : "delta-same";
+        const deltaText = item.selisih > 0 ? `+${item.selisih}` : `${item.selisih}`;
+        return `
+          <tr data-id="${item.id}">
+            <td class="num">${start + idx + 1}</td>
+            <td><strong>${escapeHtml(item.kategori)}</strong></td>
+            <td class="code">${escapeHtml(item.kode)}</td>
+            <td>${escapeHtml(item.nama)}</td>
+            <td class="num">${escapeHtml(item.awalRaw)}</td>
+            <td>${escapeHtml(item.awalKondisi)}</td>
+            <td>${escapeHtml(item.awalKet || "-")}</td>
+            <td class="num"><strong>${escapeHtml(item.akhirRaw)}</strong></td>
+            <td><span class="badge ${badgeClass(item.statusAkhir)}">${escapeHtml(item.akhirKondisi)}</span></td>
+            <td>${escapeHtml(item.akhirKet || "-")}</td>
+            <td class="num ${deltaClass}">${deltaText}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCategorySummary() {
+      const map = new Map();
+      for (const item of allItems) {
+        if (!map.has(item.kategori)) {
+          map.set(item.kategori, { kategori: item.kategori, jenis: 0, awal: 0, akhir: 0, baik: 0, bermasalah: 0 });
+        }
+        const entry = map.get(item.kategori);
+        entry.jenis++;
+        entry.awal += item.awalJumlah;
+        entry.akhir += item.akhirJumlah;
+        if (item.statusAkhir === "Baik") entry.baik++;
+        if (item.statusAkhir === "Rusak" || item.statusAkhir === "Parsial") entry.bermasalah++;
+      }
+
+      const list = [...map.values()];
+      const maxVal = Math.max(1, ...list.map(x => Math.max(x.awal, x.akhir)));
+
+      document.getElementById("categoryBars").innerHTML = list.map(c => {
+        const diff = c.akhir - c.awal;
+        const wAwal = (c.awal / maxVal) * 100;
+        const wAkhir = (c.akhir / maxVal) * 100;
+        return `
+          <div class="chart-row">
+            <div class="chart-head">
+              <strong>${escapeHtml(c.kategori)}</strong>
+              <span>Awal: ${c.awal} &rarr; Akhir: <strong>${c.akhir}</strong> (${diff >= 0 ? "+" : ""}${diff})</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-awal" style="width:${wAwal}%"></div></div>
+            <div class="bar-track"><div class="bar-fill-akhir" style="width:${wAkhir}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const totJenis = list.reduce((s, c) => s + c.jenis, 0);
+      const totAwal = list.reduce((s, c) => s + c.awal, 0);
+      const totAkhir = list.reduce((s, c) => s + c.akhir, 0);
+      const totBaik = list.reduce((s, c) => s + c.baik, 0);
+      const totBermasalah = list.reduce((s, c) => s + c.bermasalah, 0);
+
+      document.getElementById("summaryBody").innerHTML = list.map(c => {
+        const d = c.akhir - c.awal;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c.kategori)}</strong></td>
+            <td class="num">${c.jenis}</td>
+            <td class="num">${c.awal}</td>
+            <td class="num"><strong>${c.akhir}</strong></td>
+            <td class="num ${d > 0 ? "delta-up" : d < 0 ? "delta-down" : "delta-same"}">${d > 0 ? "+" : ""}${d}</td>
+            <td class="num">${c.baik}</td>
+            <td class="num">${c.bermasalah}</td>
+          </tr>
+        `;
+      }).join("") + `
+        <tr style="background:var(--surface-alt);font-weight:700;">
+          <td>Total Keseluruhan</td>
+          <td class="num">${totJenis}</td>
+          <td class="num">${totAwal}</td>
+          <td class="num">${totAkhir}</td>
+          <td class="num">${totAkhir - totAwal >= 0 ? "+" : ""}${totAkhir - totAwal}</td>
+          <td class="num">${totBaik}</td>
+          <td class="num">${totBermasalah}</td>
+        </tr>
+      `;
+    }
+
+    function renderRekapSheet() {
+      const tbody = document.getElementById("rekapBody");
+      if (!rekapRows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--muted);">Tabel rekap mutasi tidak ditemukan di file CSV.</td></tr>`;
+        return;
+      }
+      const sum = key => rekapRows.reduce((s, r) => s + r[key], 0);
+      tbody.innerHTML = rekapRows.map(r => `
+        <tr>
+          <td>${r.no}</td>
+          <td><strong>${escapeHtml(r.klasifikasi)}</strong></td>
+          <td class="num">${r.awal}</td>
+          <td class="num"><strong>${r.akhir}</strong></td>
+          <td class="num delta-up">${r.masuk}</td>
+          <td class="num delta-down">${r.dibuang}</td>
+          <td class="num">${r.hilang}</td>
+        </tr>
+      `).join("") + `
+        <tr style="background:var(--surface-alt);font-weight:700;">
+          <td colspan="2">Total Rekap Sheet</td>
+          <td class="num">${sum("awal")}</td>
+          <td class="num">${sum("akhir")}</td>
+          <td class="num">${sum("masuk")}</td>
+          <td class="num">${sum("dibuang")}</td>
+          <td class="num">${sum("hilang")}</td>
+        </tr>
+      `;
+    }
+
+    function openDetail(id) {
+      const item = allItems.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("mCategory").textContent = item.kategori;
+      document.getElementById("mName").textContent = item.nama;
+      document.getElementById("mCode").textContent = item.kode;
+      document.getElementById("mAwalJml").textContent = item.awalRaw;
+      document.getElementById("mAwalKond").textContent = item.awalKondisi;
+      document.getElementById("mAwalKet").textContent = item.awalKet || "-";
+      document.getElementById("mAkhirJml").textContent = item.akhirRaw;
+      document.getElementById("mAkhirKond").textContent = item.akhirKondisi;
+      document.getElementById("mAkhirKet").textContent = item.akhirKet || "-";
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function exportFilteredCSV() {
+      const header = ["Kategori","Kode Barang","Nama Barang","Jumlah Awal","Kondisi Awal","Keterangan Awal","Jumlah Akhir","Kondisi Akhir","Keterangan Akhir","Selisih"];
+      const lines = [header.join(",")];
+      for (const i of filteredItems) {
+        const vals = [i.kategori, i.kode, i.nama, i.awalRaw, i.awalKondisi, i.awalKet, i.akhirRaw, i.akhirKondisi, i.akhirKet, i.selisih];
+        lines.push(vals.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventarisasi-logistik-2026-terfilter.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    ["searchInput", "catFilter", "condFilter", "diffFilter", "pageSize"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFilters);
+      document.getElementById(id).addEventListener("change", applyFilters);
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = true; }
+        applyFilters();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("catFilter").value = "";
+      document.getElementById("condFilter").value = "";
+      document.getElementById("diffFilter").value = "";
+      sortKey = "";
+      applyFilters();
+    });
+
+    document.getElementById("prevPage").addEventListener("click", () => { currentPage--; renderTable(); });
+    document.getElementById("nextPage").addEventListener("click", () => { currentPage++; renderTable(); });
+
+    document.getElementById("tableBody").addEventListener("click", e => {
+      const tr = e.target.closest("tr[data-id]");
+      if (tr) openDetail(parseInt(tr.dataset.id, 10));
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", exportFilteredCSV);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark") ? "Mode Terang" : "Mode Gelap";
+    });
+
+    document.getElementById("csvInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => loadCSVText(ev.target.result);
+      reader.readAsText(file, "UTF-8");
+    });
+
+    async function init() {
+      for (const path of CSV_CANDIDATES) {
+        try {
+          const res = await fetch(path);
+          if (res.ok) {
+            const text = await res.text();
+            loadCSVText(text);
+            return;
+          }
+        } catch (_) {}
+      }
+      document.getElementById("fileNotice").classList.add("show");
+    }
+
+    init();
+  </script>
+</body>
+</html>
