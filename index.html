@@ -28,7 +28,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-spac
 </style>
 </head>
 <body>
-<header><h1>Katalog Inventaris KSR PMI Unit UNY</h1><div><span id="siapa"></span> <button id="auth">Masuk</button></div></header>
+<header><h1>Katalog Inventaris KSR PMI Unit UNY</h1><div><span id="siapa"></span> <button id="auth">Masuk Admin</button></div></header>
 <main>
 <p id="info" class="no" role="status"></p>
 <p id="csvinfo" class="no" role="status"></p>
@@ -55,25 +55,15 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-spac
 </main>
 <dialog id="detail"></dialog>
 <dialog id="login">
-<form id="fl"><h2>Masuk pengurus</h2>
-<label>Nama pengguna<input name="u" required autocapitalize="none" autocorrect="off" autocomplete="username" spellcheck="false"></label>
-<label>Kata sandi<input name="p" type="password" required autocomplete="current-password"></label>
+<form id="fl"><h2>Masuk admin</h2>
+<label>Nama pengguna admin<input name="u" value="admin" required autocapitalize="none" autocorrect="off" autocomplete="username" spellcheck="false"></label>
+<label>Kata sandi admin<input name="p" type="password" required autocomplete="current-password"></label>
 <p id="salah" class="no" role="alert"></p>
-<button class="utama">Masuk</button><button type="button" onclick="login.close()">Batal</button>
-<button type="button" id="keDaftar">Belum punya akun? Daftar</button></form>
-<form id="fd" hidden><h2>Daftar akun</h2>
-<label>Nama lengkap<input name="n" required autocomplete="name"></label>
-<label>Nama pengguna (huruf, angka, titik, garis bawah)<input name="u" required pattern="[A-Za-z0-9._]{3,20}" title="3 sampai 20 karakter: huruf, angka, titik, atau garis bawah" autocapitalize="none" autocorrect="off" autocomplete="username" spellcheck="false"></label>
-<label>Kata sandi (minimal 6 karakter)<input name="p" type="password" minlength="6" required autocomplete="new-password"></label>
-<label>Ulangi kata sandi<input name="p2" type="password" minlength="6" required autocomplete="new-password"></label>
-<label>Kode pendaftaran (dari pengurus)<input name="kode" autocomplete="off"></label>
-<p id="salahd" class="no" role="alert"></p>
-<button class="utama">Daftar</button><button type="button" onclick="login.close()">Batal</button>
-<button type="button" id="keMasuk">Sudah punya akun? Masuk</button></form>
+<button class="utama">Masuk</button><button type="button" onclick="login.close()">Batal</button></form>
 </dialog>
 <script>
+const API="https://script.google.com/macros/s/AKfycbzQ1Kkit5663FnAxe9JrLdhUX1r1Wpjm96KyJ5mI2ZRt3TnsIugbRZyTOiSwUrusCkFMg/exec";
 let BARANG=[];
-// Membaca data_akses.csv: kolom Kategori, Kode, Nama, lalu Jumlah/Kondisi/Keterangan terbaru (kolom ke-7 sampai 9)
 function barisCsv(s){const r=[];let b=[],c="",q=false;s=s.replace(/^\uFEFF/,"");
   for(let i=0;i<s.length;i++){const h=s[i];
     if(q){if(h=='"'){if(s[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -91,38 +81,11 @@ function bacaBarang(teks){let kat="";const out=[];
     const m=k.match(/(\d+)\s*baik/i),baik=m?Math.min(q,+m[1]):(k.toLowerCase()=="baik"?q:0);
     out.push({id:out.length+1,kat,kode:r[1],nama:r[2],jumlah:q,baik,kondisi:k,ket})}
   return out}
-// Opsional: alamat Web App Apps Script (berakhiran /exec). Biarkan apa adanya untuk mode GitHub saja.
-const API="https://script.google.com/macros/s/AKfycbzQ1Kkit5663FnAxe9JrLdhUX1r1Wpjm96KyJ5mI2ZRt3TnsIugbRZyTOiSwUrusCkFMg/exec";
-const hash=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch{return"p:"+s}};
 const daring=()=>API.startsWith("https://");
-// Mode lokal (tanpa server): akun dan jadwal disimpan di browser pengunjung
-const akunDari=t=>{const x=baca("users",[]).find(x=>x.u===t);return x?{u:x.u,n:x.n,peran:x.peran}:null};
-const lokal={
- async daftar(d){const u=String(d.u||"").trim().toLowerCase(),us=baca("users",[]),n=String(d.n||"").trim().slice(0,60);
-  if(!/^[a-z0-9._]{3,20}$/.test(u))throw new Error("Nama pengguna harus 3 sampai 20 karakter: huruf, angka, titik, atau garis bawah.");
-  if(String(d.p).length<6)throw new Error("Kata sandi minimal 6 karakter.");
-  if(!n)throw new Error("Nama lengkap wajib diisi.");
-  if(us.some(x=>x.u===u))throw new Error("Nama pengguna sudah dipakai. Pilih yang lain.");
-  us.push({u,n,h:await hash(d.p),peran:us.length?"anggota":"admin"});
-  if(!tulis("users",us))throw new Error("Akun tidak bisa disimpan. Pastikan browser mengizinkan penyimpanan.");
-  return{token:u,saya:akunDari(u)}},
- async masuk(d){const u=String(d.u||"").trim().toLowerCase(),x=baca("users",[]).find(x=>x.u===u);
-  if(!x||x.h!==await hash(d.p))throw new Error("Nama pengguna atau kata sandi salah.");return{token:u,saya:akunDari(u)}},
- async keluar(){return{}},
- async jadwal(d){const me=akunDari(d.token),j=baca("jadwal",[]);
-  return{saya:me,jadwal:me?j:j.map(({jid,id,qty,mulai,selesai})=>({jid,id,qty,mulai,selesai}))}},
- async tambah(d){const me=akunDari(d.token);if(!me)throw new Error("Sesi habis. Silakan masuk lagi.");
-  const j=baca("jadwal",[]),pakai=j.filter(x=>x.id==d.id&&x.mulai<=d.selesai&&x.selesai>=d.mulai).reduce((n,x)=>n+x.qty,0);
-  if(d.qty>d.baik-pakai)throw new Error("Stok tidak cukup. Tersisa "+Math.max(0,d.baik-pakai)+" pada tanggal tersebut.");
-  j.push({jid:Math.random().toString(36).slice(2,10),id:+d.id,barang:d.barang,qty:d.qty,mulai:d.mulai,selesai:d.selesai,peminjam:d.peminjam,ket:d.ket||"",u:me.u});
-  if(!tulis("jadwal",j))throw new Error("Jadwal tidak bisa disimpan. Pastikan browser mengizinkan penyimpanan.");return{}},
- async hapus(d){const me=akunDari(d.token);if(!me)throw new Error("Sesi habis. Silakan masuk lagi.");
-  const j=baca("jadwal",[]),i=j.findIndex(x=>x.jid===d.jid);if(i<0)throw new Error("Jadwal tidak ditemukan.");
-  if(j[i].u!==me.u&&me.peran!=="admin")throw new Error("Kamu hanya bisa menghapus jadwal milikmu sendiri.");
-  j.splice(i,1);tulis("jadwal",j);return{}}};
 async function panggil(aksi,data={}){
-  if(!daring())return lokal[aksi]({token,...data});
-  let r;try{r=await fetch(API,{method:"POST",body:JSON.stringify({aksi,token,...data})})}catch{throw new Error("Tidak bisa terhubung ke server. Periksa koneksi internet.")}
+  if(!daring())throw new Error("URL API belum diatur.");
+  let r;try{r=await fetch(API,{method:"POST",body:JSON.stringify({aksi,token,...data})})}
+  catch{throw new Error("Tidak bisa terhubung ke server. Periksa koneksi internet.")}
   const j=await r.json();if(!j.ok)throw new Error(j.pesan);return j}
 const $=s=>document.querySelector(s);
 const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -131,7 +94,6 @@ let masuk=false,pengguna="",me=null,token=baca("token",""),jadwal=[],foto={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hariIni=()=>new Date().toLocaleDateString("sv");
 const cariId=id=>BARANG.find(b=>b.id==id);
-// stok terpakai dihitung dari jadwal yang tanggalnya beririsan
 const terpakai=(id,a,z)=>jadwal.filter(j=>j.id==id&&j.mulai<=z&&j.selesai>=a).reduce((n,j)=>n+j.qty,0);
 const sisa=(b,a=hariIni(),z=a)=>Math.max(0,b.baik-terpakai(b.id,a,z));
 const status=b=>sisa(b)?`<span class="ok">Tersedia ${sisa(b)} dari ${b.jumlah}</span>`:`<span class="no">Tidak tersedia</span>`;
@@ -146,9 +108,9 @@ function tampil(){
   $("#ta").innerHTML=aktif.map(j=>{const s=Math.round((new Date(j.selesai)-new Date(h))/864e5);
     return`<tr><td>${esc(j.barang||cariId(j.id)?.nama||"Barang #"+j.id)}<td>${j.qty}<td>${j.mulai}<td>${j.selesai}<td>${s?s+" hari lagi":"Berakhir hari ini"}</tr>`}).join("")||'<tr><td colspan="5">Tidak ada peminjaman yang sedang berlangsung hari ini.</tr>';
   $("#jadwal").hidden=!masuk;
-  $("#auth").textContent=masuk?"Keluar":"Masuk";
-  $("#siapa").textContent=masuk?"Halo, "+pengguna:"";
-  $("#tj").innerHTML=jadwal.map((j,i)=>`<tr><td>${esc(j.barang)}<td>${esc(j.peminjam)}<td>${j.qty}<td>${j.mulai} s.d. ${j.selesai}<td>${esc(j.ket)}<td>${me&&(me.peran==="admin"||me.u===j.u)?`<button data-hapus="${j.jid}">Hapus</button>`:""}</tr>`).join("")||'<tr><td colspan="6">Belum ada jadwal.</tr>';
+  $("#auth").textContent=masuk?"Keluar":"Masuk Admin";
+  $("#siapa").textContent=masuk?"Admin: "+pengguna:"";
+  $("#tj").innerHTML=jadwal.map(j=>`<tr><td>${esc(j.barang)}<td>${esc(j.peminjam)}<td>${j.qty}<td>${j.mulai} s.d. ${j.selesai}<td>${esc(j.ket)}<td>${me&&me.peran==="admin"?`<button data-hapus="${j.jid}">Hapus</button>`:""}</tr>`).join("")||'<tr><td colspan="6">Belum ada jadwal.</tr>';
 }
 function detail(b){
   $("#detail").innerHTML=`${img(b)}<h2>${esc(b.nama)}</h2><p>${status(b)}<br>Kategori: ${esc(b.kat)}<br>Kode: ${esc(b.kode)}<br>Kondisi: ${esc(b.kondisi||"-")}<br>Keterangan: ${esc(b.ket||"-")}</p>
@@ -162,21 +124,14 @@ $("#cari").oninput=$("#kat").onchange=tampil;
 $("#grid").onclick=e=>{const t=e.target.closest("[data-id]");if(t)detail(cariId(t.dataset.id))};
 const info=m=>$("#info").textContent=m||"";
 const sibuk=(f,v)=>f.querySelectorAll("button").forEach(b=>b.disabled=v);
-const formDaftar=d=>{$("#fl").hidden=d;$("#fd").hidden=!d;$("#salah").textContent=$("#salahd").textContent=""};
 const keluar=()=>{masuk=false;pengguna="";me=null;token="";tulis("token","");tampil()};
-$("#auth").onclick=async()=>{if(masuk){try{await panggil("keluar")}catch{}keluar()}else{formDaftar(false);login.showModal()}};
-$("#keDaftar").onclick=()=>formDaftar(true);
-$("#keMasuk").onclick=()=>formDaftar(false);
-const berhasil=j=>{token=j.token;tulis("token",token);me=j.saya;masuk=true;pengguna=me.n;$("#fl").reset();$("#fd").reset();login.close();muat()};
+$("#auth").onclick=async()=>{if(masuk){try{await panggil("keluar")}catch{}keluar()}else{$("#salah").textContent="";login.showModal()}};
+const berhasil=j=>{token=j.token;tulis("token",token);me=j.saya;masuk=true;pengguna=me.n;$("#fl").reset();login.close();muat()};
 $("#fl").onsubmit=async e=>{e.preventDefault();const f=e.target,m=$("#salah");m.textContent="";sibuk(f,true);
   try{berhasil(await panggil("masuk",{u:f.elements.u.value.trim(),p:f.elements.p.value}))}catch(x){m.textContent=x.message}sibuk(f,false)};
-$("#fd").onsubmit=async e=>{e.preventDefault();const f=e.target,v=f.elements,m=$("#salahd");m.textContent="";
-  if(v.p.value!==v.p2.value)return m.textContent="Kata sandi dan pengulangannya tidak sama.";
-  sibuk(f,true);try{berhasil(await panggil("daftar",{n:v.n.value,u:v.u.value.trim(),p:v.p.value,kode:v.kode.value.trim()}))}catch(x){m.textContent=x.message}sibuk(f,false)};
 async function muat(){
-  try{const j=await panggil("jadwal");jadwal=j.jadwal;me=j.saya;masuk=!!me;pengguna=me?me.n:"";if(!me&&token){token="";tulis("token","")}if(daring())info("")}
+  try{const j=await panggil("jadwal");jadwal=j.jadwal;me=j.saya;masuk=!!me;pengguna=me?me.n:"";if(!me&&token){token="";tulis("token","")}info("")}
   catch(x){info("Data jadwal belum bisa dimuat: "+x.message)}
-  if(!daring())info("Mode lokal: akun dan jadwal hanya tersimpan di browser ini.");
   tampil()}
 $("#fj").onsubmit=async e=>{e.preventDefault();if(!masuk)return;
   const f=e.target,d=Object.fromEntries(new FormData(f)),b=cariId(d.id),p=$("#pesan");
