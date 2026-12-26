@@ -92,7 +92,7 @@ function bacaBarang(teks){let kat="";const out=[];
     out.push({id:out.length+1,kat,kode:r[1],nama:r[2],jumlah:q,baik,kondisi:k,ket})}
   return out}
 // Opsional: alamat Web App Apps Script (berakhiran /exec). Biarkan apa adanya untuk mode GitHub saja.
-const API="PASTE_URL_WEB_APP_DI_SINI";
+const API="https://script.google.com/macros/s/AKfycbzQ1Kkit5663FnAxe9JrLdhUX1r1Wpjm96KyJ5mI2ZRt3TnsIugbRZyTOiSwUrusCkFMg/exec";
 const hash=async s=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch{return"p:"+s}};
 const daring=()=>API.startsWith("https://");
 // Mode lokal (tanpa server): akun dan jadwal disimpan di browser pengunjung
